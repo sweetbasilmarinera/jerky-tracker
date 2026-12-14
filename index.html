@@ -175,7 +175,7 @@ function list(){
   <div class="sec"><h2>Batches</h2>${sorted.length?`<div class="list">${sorted.map(b=>{
     const tot=b.used.length*4,got=b.used.reduce((s,n)=>s+filled(b.d[n]),0);
     const pill=b.pending?'<span class="pill pend">Not saved yet</span>':b.done?'<span class="pill done">Done</span>':'<span class="pill go">In progress</span>';
-    return `<button class="row" data-id="${esc(b.id)}"><b>Batch ${esc(b.num||'(no number)')}</b>${pill}<small>${esc(pretty(b.date))} · ${b.used.length} dehydrator${b.used.length==1?'':'s'} · ${esc(b.start||'?')} lb in</small><small>${got} of ${tot} readings</small></button>`}).join('')}</div>`:'<div class="empty">No batches yet. Tap Start a new batch.</div>'}</div>
+    return `<button class="row" data-id="${esc(b.id)}"><b>Batch ${esc(b.num||'(no number)')}</b>${pill}<small>${esc(pretty(b.date))} · ${b.used.length} dehydrator${b.used.length==1?'':'s'} · ${esc(b.start||'?')} kg in</small><small>${got} of ${tot} readings</small></button>`}).join('')}</div>`:'<div class="empty">No batches yet. Tap Start a new batch.</div>'}</div>
   ${URL_&&!showSet?'<div class="sec"><button id="showset" style="border:0;background:none;color:var(--mute);font-size:15px;padding:0">Google Sheet settings</button></div>':''}`;
 }
 
@@ -186,8 +186,8 @@ function open(b){
   <div class="sec"><h2>Batch info</h2><div class="info">
     <label>Date<input type="date" data-f="date" value="${esc(b.date)}"></label>
     <label>Batch number<input inputmode="numeric" data-f="num" value="${esc(b.num)}" placeholder="e.g. 248"></label>
-    <label>Start weight<div class="unit"><input inputmode="decimal" data-f="start" value="${esc(b.start)}" placeholder="0.0"><span>lb</span></div></label>
-    <label>Final weight<div class="unit"><input inputmode="decimal" data-f="end" value="${esc(b.end)}" placeholder="at the end"><span>lb</span></div></label>
+    <label>Start weight<div class="unit"><input inputmode="decimal" data-f="start" value="${esc(b.start)}" placeholder="0.0"><span>kg</span></div></label>
+    <label>Final weight<div class="unit"><input inputmode="decimal" data-f="end" value="${esc(b.end)}" placeholder="at the end"><span>kg</span></div></label>
     <div class="yield"><span style="font-size:15px;font-weight:600;color:var(--mute)">Yield</span><strong id="yield">${yieldOf(b)||'–'}</strong></div>
   </div></div>
   <div class="sec"><h2>Dehydrators running</h2><p class="note">Tap to turn a dehydrator on or off for this batch.</p><div class="chips">${[1,2,3,4,5,6].map(n=>`<button class="chip" data-chip="${n}" aria-pressed="${b.used.includes(n)}">${n}</button>`).join('')}</div></div>
@@ -223,7 +223,7 @@ function sheet(b){
   const d=new Date();
   const dt=b.date?ymd(b.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
   return `<h1>Jerky Batch Record</h1><div>Batch ${esc(b.num)} · ${b.done?'Completed':'In progress'}</div>
-  <div class="meta">${m('Batch number',b.num)}${m('Date',dt)}${m('Dehydrators used',b.used.join(', '))}${m('Start weight',b.start,' lb')}${m('Final weight',b.end,' lb')}${m('Yield',yieldOf(b))}</div>
+  <div class="meta">${m('Batch number',b.num)}${m('Date',dt)}${m('Dehydrators used',b.used.join(', '))}${m('Start weight',b.start,' kg')}${m('Final weight',b.end,' kg')}${m('Yield',yieldOf(b))}</div>
   <table><thead><tr><th>Dehydrator</th><th>Temp at 2 hr (°F)</th><th>Temp at 5 hr (°F)</th><th>Final temp (°F)</th><th>Water activity (aw)</th></tr></thead>
   <tbody>${b.used.map(n=>{const x=b.d[n];return `<tr><td>${n}</td><td>${esc(x.t2)}</td><td>${esc(x.t5)}</td><td>${esc(x.tf)}</td><td>${esc(x.aw)}</td></tr>`}).join('')}</tbody></table>
   <div class="sign"><div>Name (print)</div><div>Signature</div><div>Date</div></div>

@@ -8,7 +8,7 @@
 const SECRET = '';
 const SHEET_NAME = 'Batches';
 
-const HEADERS = ['Batch ID', 'Batch number', 'Date', 'Start weight (lb)', 'Final weight (lb)', 'Yield %', 'Dehydrators used'];
+const HEADERS = ['Batch ID', 'Batch number', 'Date', 'Start weight (kg)', 'Final weight (kg)', 'Yield %', 'Dehydrators used'];
 for (let n = 1; n <= 6; n++) {
   HEADERS.push('D' + n + ' temp 2 hr (°F)', 'D' + n + ' temp 5 hr (°F)', 'D' + n + ' final temp (°F)', 'D' + n + ' water activity');
 }
