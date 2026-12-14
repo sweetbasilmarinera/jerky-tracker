@@ -122,7 +122,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const blankD=()=>({t2:'',t5:'',tf:'',aw:''});
 const newId=()=>'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const mk=()=>({id:newId(),date:today(),num:'',start:'',end:'',bags:'',used:[1,2,3,4,5,6],d:{1:blankD(),2:blankD(),3:blankD(),4:blankD(),5:blankD(),6:blankD()},done:false,pending:false});
+const mk=()=>({id:newId(),date:today(),num:'',start:'',end:'',bags:'',bb:'',used:[1,2,3,4,5,6],d:{1:blankD(),2:blankD(),3:blankD(),4:blankD(),5:blankD(),6:blankD()},done:false,pending:false});
 let db=[];try{db=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 if(!Array.isArray(db))db=[];
 const put=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
@@ -136,7 +136,7 @@ const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.className='toast on'+
 /* ---- Google Sheet ---- */
 async function send(b){
   if(!URL_)throw new Error('The sheet link has not been set up yet.');
-  const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,batch:{id:b.id,num:b.num,date:b.date,start:b.start,end:b.end,bags:b.bags??'',used:b.used,d:b.d,done:b.done}})});
+  const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,batch:{id:b.id,num:b.num,date:b.date,start:b.start,end:b.end,bags:b.bags??'',bb:b.bb??'',used:b.used,d:b.d,done:b.done}})});
   const j=await r.json();
   if(!j.ok)throw new Error(j.error||'The sheet said no.');
   return j;
@@ -185,6 +185,7 @@ function open(b){
   $('app').innerHTML=`${b.done?'<div class="banner">This batch is done and saved to the sheet. You can still fix any number below, then tap Save changes to update its row in the sheet.</div>':''}
   <div class="sec"><h2>Batch info</h2><div class="info">
     <label>Date<input type="date" data-f="date" value="${esc(b.date)}"></label>
+    <label>Best before<input type="date" data-f="bb" value="${esc(b.bb??'')}"></label>
     <label>Batch number<input inputmode="numeric" data-f="num" value="${esc(b.num)}" placeholder="e.g. 248"></label>
     <label>Start weight<div class="unit"><input inputmode="decimal" data-f="start" value="${esc(b.start)}" placeholder="0.0"><span>kg</span></div></label>
     <label>Final weight<div class="unit"><input inputmode="decimal" data-f="end" value="${esc(b.end)}" placeholder="at the end"><span>kg</span></div></label>
@@ -224,7 +225,7 @@ function sheet(b){
   const d=new Date();
   const dt=b.date?ymd(b.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'';
   return `<h1>Jerky Batch Record</h1><div>Batch ${esc(b.num)} · ${b.done?'Completed':'In progress'}</div>
-  <div class="meta">${m('Batch number',b.num)}${m('Date',dt)}<div class="w2"><span>Dehydrators used</span><b>${esc(b.used.join(', '))||'&nbsp;'}</b></div>${m('Start weight',b.start,' kg')}${m('Final weight',b.end,' kg')}${m('# of bags',b.bags??'')}${m('Yield',yieldOf(b))}</div>
+  <div class="meta">${m('Batch number',b.num)}${m('Date',dt)}${m('Best before',b.bb?ymd(b.bb).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}):'')}${m('Dehydrators used',b.used.join(', '))}${m('Start weight',b.start,' kg')}${m('Final weight',b.end,' kg')}${m('# of bags',b.bags??'')}${m('Yield',yieldOf(b))}</div>
   <table><thead><tr><th>Dehydrator</th><th>Temp at 2 hr (°F)</th><th>Temp at 5 hr (°F)</th><th>Final temp (°F)</th><th>Water activity (aw)</th></tr></thead>
   <tbody>${b.used.map(n=>{const x=b.d[n];return `<tr><td>${n}</td><td>${esc(x.t2)}</td><td>${esc(x.t5)}</td><td>${esc(x.tf)}</td><td>${esc(x.aw)}</td></tr>`}).join('')}</tbody></table>
   <div class="sign"><div>Name (print)</div><div>Signature</div><div>Date</div></div>

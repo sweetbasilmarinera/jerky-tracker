@@ -1,6 +1,6 @@
 # Jerky Batches
 
-An iPad page for logging jerky batches. You enter the date, batch number, start and final weight, number of bags, then the readings for each dehydrator in use (temp at 2 hr, temp at 5 hr, final temp, water activity). When a batch is marked done it is saved to a Google Sheet. If you edit a finished batch later, its row in the sheet is updated. Every batch can be printed as a one-page record with lines for name, signature and date.
+An iPad page for logging jerky batches. You enter the date, batch number, best before date, start and final weight, number of bags, then the readings for each dehydrator in use (temp at 2 hr, temp at 5 hr, final temp, water activity). When a batch is marked done it is saved to a Google Sheet. If you edit a finished batch later, its row in the sheet is updated. Every batch can be printed as a one-page record with lines for name, signature and date.
 
 ## Files
 

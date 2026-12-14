@@ -12,7 +12,7 @@ const HEADERS = ['Batch ID', 'Batch number', 'Date', 'Start weight (kg)', 'Final
 for (let n = 1; n <= 6; n++) {
   HEADERS.push('D' + n + ' temp 2 hr (°F)', 'D' + n + ' temp 5 hr (°F)', 'D' + n + ' final temp (°F)', 'D' + n + ' water activity');
 }
-HEADERS.push('Status', 'Last updated', '# of bags');
+HEADERS.push('Status', 'Last updated', '# of bags', 'Best before');
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -50,8 +50,13 @@ function toRow_(b) {
     if (used.indexOf(n) === -1) row.push('', '', '', '');
     else row.push(num_(d.t2), num_(d.t5), num_(d.tf), num_(d.aw));
   }
-  row.push(b.done ? 'Done' : 'In progress', new Date(), num_(b.bags));
+  row.push(b.done ? 'Done' : 'In progress', new Date(), num_(b.bags), b.bb || '');
   return row;
+}
+
+function fmtDate_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  return String(v ?? '');
 }
 
 function fromRow_(r) {
@@ -61,9 +66,8 @@ function fromRow_(r) {
     const i = 7 + (n - 1) * 4;
     d[n] = { t2: String(r[i]), t5: String(r[i + 1]), tf: String(r[i + 2]), aw: String(r[i + 3]) };
   }
-  let date = r[2];
-  if (date instanceof Date) date = Utilities.formatDate(date, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  return { id: String(r[0]), num: String(r[1]), date: String(date), start: String(r[3]), end: String(r[4]), bags: String(r[7 + 24 + 2] ?? ''), used: used, d: d, done: r[7 + 24] === 'Done' };
+  const date = fmtDate_(r[2]);
+  return { id: String(r[0]), num: String(r[1]), date: String(date), start: String(r[3]), end: String(r[4]), bags: String(r[7 + 24 + 2] ?? ''), bb: fmtDate_(r[7 + 24 + 3]), used: used, d: d, done: r[7 + 24] === 'Done' };
 }
 
 // Saves a batch: updates its row if it already exists, otherwise adds a new row.
@@ -79,6 +83,7 @@ function doPost(e) {
       const sh = sheet_();
       const row = toRow_(b);
       sh.getRange(1, 3, sh.getMaxRows(), 1).setNumberFormat('@'); // keep dates as typed
+      sh.getRange(1, HEADERS.length, sh.getMaxRows(), 1).setNumberFormat('@');
       const last = sh.getLastRow();
       let at = -1;
       if (last > 1) {
