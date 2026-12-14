@@ -12,7 +12,7 @@ const HEADERS = ['Batch ID', 'Batch number', 'Date', 'Start weight (kg)', 'Final
 for (let n = 1; n <= 6; n++) {
   HEADERS.push('D' + n + ' temp 2 hr (°F)', 'D' + n + ' temp 5 hr (°F)', 'D' + n + ' final temp (°F)', 'D' + n + ' water activity');
 }
-HEADERS.push('Status', 'Last updated');
+HEADERS.push('Status', 'Last updated', '# of bags');
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -23,6 +23,10 @@ function sheet_() {
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
   }
+  // Older sheets: add any new columns (like # of bags) on the right.
+  if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
+  const head = sh.getRange(1, 1, 1, HEADERS.length).getValues()[0];
+  for (let i = 0; i < HEADERS.length; i++) if (head[i] === '') sh.getRange(1, i + 1).setValue(HEADERS[i]).setFontWeight('bold');
   return sh;
 }
 
@@ -46,7 +50,7 @@ function toRow_(b) {
     if (used.indexOf(n) === -1) row.push('', '', '', '');
     else row.push(num_(d.t2), num_(d.t5), num_(d.tf), num_(d.aw));
   }
-  row.push(b.done ? 'Done' : 'In progress', new Date());
+  row.push(b.done ? 'Done' : 'In progress', new Date(), num_(b.bags));
   return row;
 }
 
@@ -59,7 +63,7 @@ function fromRow_(r) {
   }
   let date = r[2];
   if (date instanceof Date) date = Utilities.formatDate(date, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-  return { id: String(r[0]), num: String(r[1]), date: String(date), start: String(r[3]), end: String(r[4]), used: used, d: d, done: r[7 + 24] === 'Done' };
+  return { id: String(r[0]), num: String(r[1]), date: String(date), start: String(r[3]), end: String(r[4]), bags: String(r[7 + 24 + 2] ?? ''), used: used, d: d, done: r[7 + 24] === 'Done' };
 }
 
 // Saves a batch: updates its row if it already exists, otherwise adds a new row.
