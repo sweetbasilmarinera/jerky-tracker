@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jerky Batches</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jerky Batches">
 <meta name="theme-color" content="#070b18">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -264,7 +263,9 @@ $('done').addEventListener('click',()=>{
 });
 $('prt').addEventListener('click',()=>{if(!cur)return;$('paper').innerHTML=sheet(cur);$('ov').hidden=false;$('ov').scrollTop=0});
 $('ovx').addEventListener('click',()=>{$('ov').hidden=true});
-$('ovp').addEventListener('click',()=>{try{window.print()}catch(e){toast('Printing is not available here.',true)}});
+$('ovp').addEventListener('click',()=>{
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches){toast('The iPad blocks printing in app mode. Open this page in Safari to print (see the setup sheet).',true);return}
+  try{window.print()}catch(e){toast('Printing is not available here. Use Safari\'s Share button, then Print.',true)}});
 list();
 pull().then(()=>{if(db.some(b=>b.pending))retryAll()});
 }

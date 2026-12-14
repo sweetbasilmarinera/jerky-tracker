@@ -26,7 +26,7 @@ A "Batches" tab with column headers is created the first time a batch is saved.
 
 1. Open the GitHub Pages link in Safari.
 2. Paste the Web app URL into the yellow box and tap **Save link**.
-3. Tap the Share button, then **Add to Home Screen**, so it opens like an app.
+3. Tap the Share button, then **Add to Home Screen**. If there's an **Open as Web App** switch, turn it **off**, then tap **Add**. The iPad blocks printing in web app mode, so the icon needs to open in Safari for **Print** to work.
 
 The link is stored on that iPad only. Any other device needs it pasted once too. You can change it later under **Google Sheet settings** at the bottom of the batch list.
 
