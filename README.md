@@ -41,3 +41,5 @@ The link is stored on that iPad only. Any other device needs it pasted once too.
 ## If you change Code.gs later
 
 Use **Deploy > Manage deployments**, then edit the existing deployment and pick **New version**. That keeps the same URL.
+
+Live at https://sweetbasilmarinera.github.io/jerky-tracker/
